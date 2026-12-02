@@ -1,0 +1,68 @@
+{
+  "stock": [
+    {
+      "vendor": "Cedar",
+      "item": "mug",
+      "opening": 5
+    },
+    {
+      "vendor": "Cedar",
+      "item": "bookmark",
+      "opening": 4
+    },
+    {
+      "vendor": "Ridge",
+      "item": "ornament",
+      "opening": 1
+    },
+    {
+      "vendor": "Blue",
+      "item": "soap",
+      "opening": 0
+    }
+  ],
+  "movements": [
+    {
+      "vendor": "Cedar",
+      "item": "mug",
+      "action": "restock",
+      "quantity": 3,
+      "at": "2026-12-06T16:00:00Z"
+    },
+    {
+      "vendor": "Cedar",
+      "item": "mug",
+      "action": "sell",
+      "quantity": 5,
+      "at": "2026-12-06T10:30:00-05:00"
+    },
+    {
+      "vendor": "Cedar",
+      "item": "mug",
+      "action": "sell",
+      "quantity": 4,
+      "at": "2026-12-06T16:15:00Z"
+    },
+    {
+      "vendor": "Cedar",
+      "item": "mug",
+      "action": "restock",
+      "quantity": 2,
+      "at": "2026-12-06T16:30:00Z"
+    },
+    {
+      "vendor": "Cedar",
+      "item": "bookmark",
+      "action": "sell",
+      "quantity": 2,
+      "at": "2026-12-06T15:30:00Z"
+    },
+    {
+      "vendor": "Ridge",
+      "item": "ornament",
+      "action": "sell",
+      "quantity": 1,
+      "at": "2026-12-06T16:10:00Z"
+    }
+  ]
+}
