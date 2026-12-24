@@ -1,6 +1,7 @@
 """Reconcile synthetic booth inventory and find stockouts."""
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 import sqlite3
 import sys
@@ -23,6 +24,9 @@ def quantity(value, minimum=0):
 def event_time(value):
     if not isinstance(value, str):
         raise ValueError("Use an ISO date and time with an explicit UTC offset.")
+    # fromisoformat normalizes malformed offsets such as +00:60 to +01:00.
+    if isinstance(value, str) and re.search(r"[+-]\d{2}:?[6-9]\d(?::?\d\d)?(?:[.,]\d+)?$", value):
+        raise ValueError("UTC offset minutes must be between 00 and 59.")
     timestamp = datetime.fromisoformat(value)
     if timestamp.utcoffset() is None:
         raise ValueError("Movement times require an explicit UTC offset.")
@@ -67,14 +71,24 @@ def audit(document):
         entry["reachedZero"] |= remaining <= 0
         if remaining < 0:
             entry["deficitRows"].append(row_number)
-    return {"movementCount": len(result), "items": [items[key] for key in sorted(items)]}
+    restock = sorted(key for key, item in items.items() if item["closing"] <= 0)
+    return {"restockList": restock, "movementCount": len(result), "items": [items[key] for key in sorted(items)]}
+
+
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate field: {key}")
+        result[key] = value
+    return result
 
 
 if __name__ == "__main__":
     try:
         if len(sys.argv) != 2:
             raise ValueError("Usage: python app.py input.json")
-        report = audit(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
+        report = audit(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"), object_pairs_hook=unique_fields))
         print(json.dumps(report))
     except (OSError, ValueError, TypeError, KeyError, OverflowError, sqlite3.Error) as error:
         print(error, file=sys.stderr)
